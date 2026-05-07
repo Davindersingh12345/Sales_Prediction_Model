@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Revenue Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .card {
+            border-radius: 15px;
+        }
+
+        .stat-card {
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .bg-blue { background: #4e73df; }
+        .bg-green { background: #1cc88a; }
+        .bg-orange { background: #f6c23e; }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- Title -->
+    <h2 class="text-center text-white mb-4">
+        <i class="fa-solid fa-chart-line"></i> Revenue Dashboard
+    </h2>
+
+    <!-- Input Form -->
+    <div class="card p-4 shadow mb-4">
+        <form action="/predict" method="post">
+            <div class="row">
+
+               <div class="col-md-6">
+                    <label><i class="fa-solid fa-box icon"></i>Quantity</label>
+                    <input type="number" name="quantity" class="form-control mb-3" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-tag icon"></i>Unit Price</label>
+                    <input type="number" name="unit_price" class="form-control mb-3" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-percent icon"></i>Discount</label>
+                    <input type="number" step="0.01" name="discount" class="form-control mb-3" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-truck icon"></i>Delivery Days</label>
+                    <input type="number" name="delivery_days" class="form-control mb-3" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-star icon"></i>Customer Rating</label>
+                    <input type="number" name="customer_rating" class="form-control mb-3" required>
+                </div>
+
+
+                
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-boxes icon"></i>Category</label>
+                    <select name="product_category" class="form-select mb-3">
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Beauty">Beauty</option>
+                    </select>
+                </div>
+
+              
+
+                <div class="col-md-6">
+                    <label><i class="fa-solid fa-credit-card icon"></i>Payment</label>
+                    <select name="payment_method" class="form-select mb-3">
+                        <option value="Card">Card</option>
+                        <option value="Wallet">Wallet</option>
+                        <option value="COD">COD</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="btn btn-primary mt-3 w-100">Predict</button>
+        </form>
+    </div>
+
+    <!-- Stats Cards -->
+    {% if prediction %}
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card bg-green text-center">
+                <h5>Predicted Revenue</h5>
+                <h3>₹{{ prediction }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card bg-blue text-center">
+                <h5>Quantity</h5>
+                <h3>{{ request.form.quantity }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card bg-orange text-center">
+                <h5>Unit Price</h5>
+                <h3>{{ request.form.unit_price }}</h3>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+    <!-- Charts -->
+    {% if prediction %}
+    <div class="row">
+
+        <!-- Bar Chart -->
+        <div class="col-md-6">
+            <div class="card p-3 shadow">
+                <h5 class="text-center">Revenue Output</h5>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="col-md-6">
+            <div class="card p-3 shadow">
+                <h5 class="text-center">Input Distribution</h5>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+{% if prediction %}
+
+// Bar Chart
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Revenue'],
+        datasets: [{
+            label: 'Predicted Revenue',
+            data: [{{ prediction }}]
+        }]
+    }
+});
+
+// Pie Chart
+new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Quantity', 'Unit Price', 'Discount'],
+        datasets: [{
+            data: [
+                {{ request.form.quantity }},
+                {{ request.form.unit_price }},
+                {{ request.form.discount }}
+            ]
+        }]
+    }
+});
+
+{% endif %}
+</script>
+
+</body>
+</html>
